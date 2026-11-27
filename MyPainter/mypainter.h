@@ -22,6 +22,7 @@ public slots:
 	void ActionNew();
 	void segmentuj();
 	void segmentuj_push();
+	void spat();
 	void grayscale();
 	void cisti();
 	void help();

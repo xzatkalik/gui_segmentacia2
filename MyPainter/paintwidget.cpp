@@ -19,6 +19,7 @@ PaintWidget::PaintWidget(Ui::MyPainterClass *parentUI, QWidget *parent)
 
 bool PaintWidget::openImage(const QString &fileName)
 {
+	historia_obrazkov.clear();
 	segmentacia_bola = false;
 
 	QImage loadedImage;
@@ -336,6 +337,10 @@ void PaintWidget::segmentacia2()
 }
 void PaintWidget::segmentacia_objekt()
 {
+	if (!image.isNull()) {
+		if (historia_obrazkov.size() >= 15) historia_obrazkov.removeFirst();
+		historia_obrazkov.push(image.copy());
+	}
 	segmentacia_bola = true;
 	QElapsedTimer timer;
 	timer.start();
@@ -601,6 +606,10 @@ void PaintWidget::graf_test()
 
 void PaintWidget::segmentacia_push()
 {
+	if (!image.isNull()) {
+		if (historia_obrazkov.size() >= 15) historia_obrazkov.removeFirst();
+		historia_obrazkov.push(image.copy());
+	}
 	segmentacia_bola = true;
 	QElapsedTimer timer;
 	timer.start();
@@ -1445,3 +1454,16 @@ int PaintWidget::preved_obrazok_na_graf_farebny()
 	return 0;
 }
 
+
+
+void PaintWidget::krok_spat()
+{
+	if (historia_obrazkov.isEmpty())
+	{
+		QMessageBox::information(this, "Historia", "Nie je dostupny ziadny predchadzajuci krok.");
+		return;
+	}
+	image = historia_obrazkov.pop();
+	segmentacia_bola = false;
+	update();
+}

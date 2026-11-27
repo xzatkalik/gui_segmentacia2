@@ -99,3 +99,9 @@ void MyPainter::refresh_edges()
 {
 	paintWidget->prepis_data();
 }
+
+
+void MyPainter::spat()
+{
+	paintWidget->krok_spat();
+}

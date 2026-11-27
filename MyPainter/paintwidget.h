@@ -1,3 +1,4 @@
+#include <QStack>
 #ifndef PAINTWIDGET_H
 #define PAINTWIDGET_H
 
@@ -83,6 +84,7 @@ public:
 
 	void segmentacia_objekt();
 	void segmentacia_push();
+	void krok_spat();
 
 	void prepis_data();
 
@@ -123,6 +125,7 @@ private:
 	int myPenWidth;
 	QColor myPenColor;
 	QImage image;
+	QStack<QImage> historia_obrazkov;
 	QPoint lastPoint;
 
 	graf2 pracovny;

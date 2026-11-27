@@ -199,6 +199,7 @@
     </property>
     <addaction name="actionsegmentuj"/>
     <addaction name="actionpush_relabel"/>
+    <addaction name="actionSpat"/>
     <addaction name="separator"/>
     <addaction name="actioncisti_pixely"/>
    </widget>
@@ -252,6 +253,14 @@
   <action name="actionpush_relabel">
    <property name="text">
     <string>Push-relabel</string>
+   </property>
+  </action>
+  <action name="actionSpat">
+   <property name="text">
+    <string>Späť (Undo)</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Z</string>
    </property>
   </action>
   <action name="actionAbout">
@@ -473,6 +482,12 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>actionSpat</sender>
+   <signal>triggered()</signal>
+   <receiver>MyPainterClass</receiver>
+   <slot>spat()</slot>
+  </connection>
  </connections>
  <slots>
   <slot>ActionOpen()</slot>
@@ -490,5 +505,6 @@
   <slot>show_pixels()</slot>
   <slot>show_back()</slot>
   <slot>refresh_edges()</slot>
+  <slot>spat()</slot>
  </slots>
 </ui>
