@@ -28,7 +28,9 @@ bool PaintWidget::openImage(const QString &fileName)
 
 	QSize newSize = loadedImage.size();
 	resizeImage(&loadedImage, newSize);
-	image = loadedImage;
+	image = loadedImage.convertToFormat(QImage::Format_RGB32);
+	povodny_obrazok = image.copy();
+	povodny_obrazok.detach();
 	this->resize(image.size());
 	this->setMinimumSize(image.size());
 	modified = false;
@@ -72,7 +74,9 @@ bool PaintWidget::newImage(int x, int y)
 	loadedImage.fill(qRgb(255, 255, 255));
 	QSize newSize = loadedImage.size();
 	resizeImage(&loadedImage, newSize);
-	image = loadedImage;
+	image = loadedImage.convertToFormat(QImage::Format_RGB32);
+	povodny_obrazok = image.copy();
+	povodny_obrazok.detach();
 	this->resize(image.size());
 	this->setMinimumSize(image.size());
 	modified = false;
@@ -180,6 +184,7 @@ void PaintWidget::reset_pixelov()
 	b_indexy.clear();
 	ui->objekt_pocet->setNum(0);
 	ui->pozadie_pocet->setNum(0);
+	update();
 
 	std::cout << "RESET" << endl;
 }
@@ -191,82 +196,133 @@ void PaintWidget::clearImage()
 	update();
 }
 
+void PaintWidget::pridaj_bod_semienka(const QPoint &pt, bool je_objekt)
+{
+	if (pt.x() < 0 || pt.y() < 0 || pt.x() >= image.width() || pt.y() >= image.height())
+		return;
+
+	for (size_t j = 0; j < o_indexy.size(); j++)
+	{
+		if (o_indexy[j] == pt)
+			return;
+	}
+	for (size_t j = 0; j < b_indexy.size(); j++)
+	{
+		if (b_indexy[j] == pt)
+			return;
+	}
+
+	if (je_objekt)
+	{
+		o_indexy.push_back(pt);
+		ui->objekt_pocet->setNum((int)o_indexy.size());
+	}
+	else
+	{
+		b_indexy.push_back(pt);
+		ui->pozadie_pocet->setNum((int)b_indexy.size());
+	}
+}
+
+void PaintWidget::zmaz_body_v_okoli(const QPoint &pt)
+{
+	int r = std::max(6, myPenWidth);
+	int r2 = r * r;
+	bool zmena = false;
+
+	for (auto it = o_indexy.begin(); it != o_indexy.end(); )
+	{
+		int dx = it->x() - pt.x();
+		int dy = it->y() - pt.y();
+		if (dx * dx + dy * dy <= r2)
+		{
+			it = o_indexy.erase(it);
+			zmena = true;
+		}
+		else
+		{
+			++it;
+		}
+	}
+
+	for (auto it = b_indexy.begin(); it != b_indexy.end(); )
+	{
+		int dx = it->x() - pt.x();
+		int dy = it->y() - pt.y();
+		if (dx * dx + dy * dy <= r2)
+		{
+			it = b_indexy.erase(it);
+			zmena = true;
+		}
+		else
+		{
+			++it;
+		}
+	}
+
+	if (zmena)
+	{
+		ui->objekt_pocet->setNum((int)o_indexy.size());
+		ui->pozadie_pocet->setNum((int)b_indexy.size());
+		update();
+	}
+}
+
 void PaintWidget::mousePressEvent(QMouseEvent *event)
 {
 	lastPoint = event->pos();
-	if (lastPoint.x() > image.width() || lastPoint.y() > image.height())
+	if (lastPoint.x() < 0 || lastPoint.y() < 0 || lastPoint.x() >= image.width() || lastPoint.y() >= image.height())
 	{
-		QMessageBox varovanie;
-		varovanie.setText("Zvoleny bod je mimo oblast patriacu obrazovym datam.");
-		varovanie.setWindowTitle("Varovanie");
-		varovanie.exec();
 		return;
 	}
 
-	for (int j = 0; j < o_indexy.size(); j++)
+	if ((event->modifiers() & Qt::ShiftModifier) || event->button() == Qt::MiddleButton)
 	{
-		if (o_indexy[j] == lastPoint)
-		{
-			QMessageBox varovanie;
-			varovanie.setText("Zvoleny bod je uz zvoleny ako bod patriaci casti objektu, vyberte iny bod prosim");
-			varovanie.setWindowTitle("Varovanie");
-			varovanie.exec();
-			return;
-		}
-	}
-	for (int j = 0; j < b_indexy.size(); j++)
-	{
-		if (b_indexy[j] == lastPoint)
-		{
-			QMessageBox varovanie;
-			varovanie.setText("Zvoleny bod je uz zvoleny ako bod patriaci casti pozadia, vyberte iny bod prosim");
-			varovanie.setWindowTitle("Varovanie");
-			varovanie.exec();
-			return;
-		}
+		zmaz_body_v_okoli(lastPoint);
+		return;
 	}
 
-	if (event->button() == Qt::LeftButton) {
-		//lastPoint = event->pos();
-		//painting = true;
-		std::cout << lastPoint.x() << " a OBJ " << lastPoint.y() << endl;
-		
-		
-		o_indexy.push_back(lastPoint);
-		int pocet = o_indexy.size();
-		ui->objekt_pocet->setNum(pocet);
-		
-
+	if (event->button() == Qt::LeftButton)
+	{
+		pridaj_bod_semienka(lastPoint, true);
+		update();
 	}
-	if (event->button() == Qt::RightButton) {
-		//lastPoint = event->pos();
-		std::cout << lastPoint.x() << " a " << lastPoint.y() << endl;
-	//	int index = lastPoint.x() * image.width() + lastPoint.y();
-		//std::cout << index << endl;
-		b_indexy.push_back(lastPoint);
-		int pocet = b_indexy.size();
-		ui->pozadie_pocet->setNum(pocet);
-		
+	else if (event->button() == Qt::RightButton)
+	{
+		pridaj_bod_semienka(lastPoint, false);
+		update();
 	}
 }
 
 void PaintWidget::mouseDoubleClickEvent(QMouseEvent *event)
 {
-
+	Q_UNUSED(event);
 }
 
 void PaintWidget::mouseMoveEvent(QMouseEvent *event)
 {
-	if ((event->buttons() & Qt::LeftButton) && painting)
-		drawLineTo(event->pos());
+	QPoint pt = event->pos();
+	if ((event->modifiers() & Qt::ShiftModifier) || (event->buttons() & Qt::MiddleButton))
+	{
+		zmaz_body_v_okoli(pt);
+		return;
+	}
+
+	if (event->buttons() & Qt::LeftButton)
+	{
+		pridaj_bod_semienka(pt, true);
+		update();
+	}
+	else if (event->buttons() & Qt::RightButton)
+	{
+		pridaj_bod_semienka(pt, false);
+		update();
+	}
 }
 
 void PaintWidget::mouseReleaseEvent(QMouseEvent *event)
 {
-	if (event->button() == Qt::LeftButton && painting) {
-		//drawLineTo(event->pos());
-		//painting = false;
-	}
+	Q_UNUSED(event);
 }
 
 void PaintWidget::paintEvent(QPaintEvent *event)
@@ -274,6 +330,24 @@ void PaintWidget::paintEvent(QPaintEvent *event)
 	QPainter painter(this);
 	QRect dirtyRect = event->rect();
 	painter.drawImage(dirtyRect, image, dirtyRect);
+
+	painter.setRenderHint(QPainter::Antialiasing, true);
+
+	// Objekt (zelene body)
+	painter.setPen(QPen(QColor(0, 70, 0), 1));
+	painter.setBrush(QColor(0, 230, 0, 210));
+	for (size_t i = 0; i < o_indexy.size(); i++)
+	{
+		painter.drawEllipse(o_indexy[i], 3, 3);
+	}
+
+	// Pozadie (cervene body)
+	painter.setPen(QPen(QColor(90, 0, 0), 1));
+	painter.setBrush(QColor(240, 30, 30, 210));
+	for (size_t i = 0; i < b_indexy.size(); i++)
+	{
+		painter.drawEllipse(b_indexy[i], 3, 3);
+	}
 }
 
 void PaintWidget::resizeEvent(QResizeEvent *event)
@@ -339,7 +413,9 @@ void PaintWidget::segmentacia_objekt()
 {
 	if (!image.isNull()) {
 		if (historia_obrazkov.size() >= 15) historia_obrazkov.removeFirst();
-		historia_obrazkov.push(image.copy());
+		QImage snap = image.copy();
+		snap.detach();
+		historia_obrazkov.push(snap);
 	}
 	segmentacia_bola = true;
 	QElapsedTimer timer;
@@ -608,7 +684,9 @@ void PaintWidget::segmentacia_push()
 {
 	if (!image.isNull()) {
 		if (historia_obrazkov.size() >= 15) historia_obrazkov.removeFirst();
-		historia_obrazkov.push(image.copy());
+		QImage snap = image.copy();
+		snap.detach();
+		historia_obrazkov.push(snap);
 	}
 	segmentacia_bola = true;
 	QElapsedTimer timer;
@@ -1280,7 +1358,7 @@ int PaintWidget::preved_obrazok_na_graf()
 	Bavr = priemer(b_indexy);
 
 	//--Vytvorenie hran--//
-	int infinitum = INT_MAX;
+	int infinitum = 10000000;
 	
 	//s-linky
 	for (int i = 0; i < pixely.size(); i++)
@@ -1398,7 +1476,7 @@ int PaintWidget::preved_obrazok_na_graf_farebny()
 	Bavr = priemer(b_indexy);
 
 	//--Vytvorenie hran--//
-	int infinitum = INT_MAX;
+	int infinitum = 10000000;
 
 	//s-linky
 	for (int i = 0; i < pixely.size(); i++)
@@ -1460,10 +1538,27 @@ void PaintWidget::krok_spat()
 {
 	if (historia_obrazkov.isEmpty())
 	{
-		QMessageBox::information(this, "Historia", "Nie je dostupny ziadny predchadzajuci krok.");
-		return;
+		if (!povodny_obrazok.isNull() && segmentacia_bola)
+		{
+			image = povodny_obrazok.copy();
+			image.detach();
+		}
+		else
+		{
+			QMessageBox::information(this, "Historia", "Nie je dostupny ziadny predchadzajuci krok.");
+			return;
+		}
 	}
-	image = historia_obrazkov.pop();
+	else
+	{
+		image = historia_obrazkov.pop();
+		image.detach();
+	}
+
+	pracovny.cisti();
+	pixely.clear();
+	indexy_vrcholy.clear();
+	najdene.clear();
 	segmentacia_bola = false;
 	update();
 }

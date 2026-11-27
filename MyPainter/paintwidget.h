@@ -108,6 +108,8 @@ private:
 	Ui::MyPainterClass *ui;
 
 	void drawLineTo(const QPoint &endPoint);
+	void pridaj_bod_semienka(const QPoint &pt, bool je_objekt);
+	void zmaz_body_v_okoli(const QPoint &pt);
 	void resizeImage(QImage *image, const QSize &newSize);
 
 	
@@ -125,6 +127,7 @@ private:
 	int myPenWidth;
 	QColor myPenColor;
 	QImage image;
+	QImage povodny_obrazok;
 	QStack<QImage> historia_obrazkov;
 	QPoint lastPoint;
 
