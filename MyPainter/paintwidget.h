@@ -1,0 +1,121 @@
+#ifndef PAINTWIDGET_H
+#define PAINTWIDGET_H
+
+#include <QColor>
+#include <QImage>
+#include <QPoint>
+#include <QWidget>
+#include <QtWidgets>
+#include <iostream>
+#include <QVector>
+#include <QQueue>
+#include <vector>
+#include "graf.h"
+
+#include"ui_mypainter.h"
+
+/*
+typedef struct vrchol {
+	QColor farba;
+	struct vrchol *top;
+	struct vrchol *bottom;
+	struct vrchol *right;
+	struct vrchol *left;
+
+};*/
+
+/*typedef struct hrana {
+	struct vrchol *first;
+	struct vrchol *second;
+	bool direction;
+	int capacity;
+	int value;
+
+};*/
+/*
+typedef struct hrana
+{
+	int kapacita;
+	int bod1;
+	int bod2;
+}hrana;
+typedef struct vrchol
+{
+	//int index;
+	int kapcita_s;
+	int kapacita_t;
+	int kapacity[4];
+	int indexy_susedov[4];
+}vrchol;
+*/
+typedef struct vrcholy {
+int index;
+int odkial;
+
+};
+class PaintWidget : public QWidget
+{
+	Q_OBJECT
+
+public:
+	PaintWidget(Ui::MyPainterClass *parentUI, QWidget *parent = 0);
+
+	bool openImage(const QString &fileName);
+	bool newImage(int x, int y);
+	bool saveImage(const QString &fileName);
+	void setPenColor(const QColor &newColor);
+	void setPenWidth(int newWidth);
+
+	bool isModified() const { return modified; }
+	QColor penColor() const { return myPenColor; }
+	int penWidth() const { return myPenWidth; }
+
+	void segmentacia();
+	void greyscale();
+	void reset_pixelov();
+
+
+	public slots:
+	void clearImage();
+
+	void segmentacia2();
+
+	void segmentacia_objekt();
+
+	void graf_test();
+
+protected:
+	void mousePressEvent(QMouseEvent *event) Q_DECL_OVERRIDE;
+	void mouseMoveEvent(QMouseEvent *event) Q_DECL_OVERRIDE;
+	void mouseReleaseEvent(QMouseEvent *event) Q_DECL_OVERRIDE;
+	void paintEvent(QPaintEvent *event) Q_DECL_OVERRIDE;
+	void resizeEvent(QResizeEvent *event) Q_DECL_OVERRIDE;
+	void mouseDoubleClickEvent(QMouseEvent *event);
+
+private:
+	Ui::MyPainterClass *ui;
+
+	void drawLineTo(const QPoint &endPoint);
+	void resizeImage(QImage *image, const QSize &newSize);
+
+	
+	std::vector<int> pixely;
+	std::vector<QPoint> o_indexy;
+	std::vector<QPoint> b_indexy;
+
+	int priemer(std::vector<QPoint> vekt);
+	bool najdi_binarny_cyklus(int* pole, int velkost, int hladany);
+
+
+
+	bool modified;
+	bool painting;
+	int myPenWidth;
+	QColor myPenColor;
+	QImage image;
+	QPoint lastPoint;
+
+	graf pracovny;
+};
+
+#endif // PAINTWIDGET_H
