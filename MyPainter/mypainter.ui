@@ -7,11 +7,11 @@
     <x>0</x>
     <y>0</y>
     <width>613</width>
-    <height>512</height>
+    <height>519</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>MyPainter</string>
+   <string>Segmentacia obrazu</string>
   </property>
   <widget class="QWidget" name="centralWidget">
    <layout class="QHBoxLayout" name="horizontalLayout_2">
@@ -33,8 +33,8 @@
           <rect>
            <x>0</x>
            <y>0</y>
-           <width>424</width>
-           <height>453</height>
+           <width>367</width>
+           <height>456</height>
           </rect>
          </property>
         </widget>
@@ -54,7 +54,7 @@
        <string>menu</string>
       </property>
       <layout class="QGridLayout" name="gridLayout">
-       <item row="0" column="0">
+       <item row="6" column="0">
         <widget class="QLabel" name="label">
          <property name="maximumSize">
           <size>
@@ -67,10 +67,17 @@
          </property>
         </widget>
        </item>
-       <item row="1" column="0">
+       <item row="0" column="0">
+        <widget class="QLabel" name="label_3">
+         <property name="text">
+          <string>Pocet objekt pixelov:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="7" column="0">
         <widget class="QCheckBox" name="prepinac">
          <property name="text">
-          <string>hrany viac 2</string>
+          <string>Hranovy detektor</string>
          </property>
          <property name="checked">
           <bool>true</bool>
@@ -78,9 +85,83 @@
         </widget>
        </item>
        <item row="0" column="1">
+        <widget class="QLabel" name="objekt_pocet">
+         <property name="text">
+          <string>0</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QLabel" name="pozadie_pocet">
+         <property name="text">
+          <string>0</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="label_2">
+         <property name="text">
+          <string>Pocet pixelov pozadia:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="6" column="1" colspan="2">
         <widget class="QDoubleSpinBox" name="doubleSpinBox">
+         <property name="maximumSize">
+          <size>
+           <width>500</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="maximum">
+          <double>999.990000000000009</double>
+         </property>
          <property name="value">
-          <double>1.000000000000000</double>
+          <double>10.000000000000000</double>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="0" colspan="3">
+        <widget class="QPushButton" name="pushButton_3">
+         <property name="text">
+          <string>Vymaž zvolené pixely objektu a pozadia</string>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="0" colspan="3">
+        <widget class="QPushButton" name="pushButton_2">
+         <property name="text">
+          <string>Vypis pixely pozadia</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0" colspan="3">
+        <widget class="QPushButton" name="pushButton">
+         <property name="text">
+          <string>Vypis pixely objektu</string>
+         </property>
+         <property name="checkable">
+          <bool>false</bool>
+         </property>
+         <property name="checked">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="5" column="0">
+        <widget class="QLabel" name="label_4">
+         <property name="text">
+          <string>Vyska s vrchola:</string>
+         </property>
+        </widget>
+       </item>
+       <item row="5" column="1" colspan="2">
+        <widget class="QSpinBox" name="spinBox">
+         <property name="maximum">
+          <number>9999999</number>
+         </property>
+         <property name="value">
+          <number>4</number>
          </property>
         </widget>
        </item>
@@ -95,49 +176,57 @@
      <x>0</x>
      <y>0</y>
      <width>613</width>
-     <height>19</height>
+     <height>21</height>
     </rect>
    </property>
    <widget class="QMenu" name="menuFile">
     <property name="title">
-     <string>File</string>
+     <string>Súbor</string>
     </property>
-    <addaction name="actionNew"/>
     <addaction name="actionOpen"/>
     <addaction name="actionSave"/>
    </widget>
    <widget class="QMenu" name="menuEffects">
     <property name="title">
-     <string>Effects</string>
+     <string>Efekty</string>
     </property>
     <addaction name="actionClear"/>
     <addaction name="actionGrayscale"/>
    </widget>
    <widget class="QMenu" name="menusegmentacia">
     <property name="title">
-     <string>segmentacia</string>
+     <string>Segmentácia</string>
     </property>
     <addaction name="actionsegmentuj"/>
+    <addaction name="actionpush_relabel"/>
+    <addaction name="separator"/>
     <addaction name="actioncisti_pixely"/>
+   </widget>
+   <widget class="QMenu" name="menuHelp">
+    <property name="title">
+     <string>Pomoc</string>
+    </property>
+    <addaction name="actionAbout"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuEffects"/>
    <addaction name="menusegmentacia"/>
+   <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusBar"/>
   <action name="actionOpen">
    <property name="text">
-    <string>Open</string>
+    <string>Otvoriť...</string>
    </property>
   </action>
   <action name="actionSave">
    <property name="text">
-    <string>Save</string>
+    <string>Uložiť ako...</string>
    </property>
   </action>
   <action name="actionClear">
    <property name="text">
-    <string>Clear</string>
+    <string>Čisti plochu</string>
    </property>
   </action>
   <action name="actionNew">
@@ -147,17 +236,27 @@
   </action>
   <action name="actionsegmentuj">
    <property name="text">
-    <string>segmentuj</string>
+    <string>Ford-Fulkerson</string>
    </property>
   </action>
   <action name="actionGrayscale">
    <property name="text">
-    <string>Grayscale</string>
+    <string>Grayscale - Odtiene šedej</string>
    </property>
   </action>
   <action name="actioncisti_pixely">
    <property name="text">
-    <string>cisti pixely</string>
+    <string>Vymaž zvolené pixely objektu a pozadia</string>
+   </property>
+  </action>
+  <action name="actionpush_relabel">
+   <property name="text">
+    <string>Push-relabel</string>
+   </property>
+  </action>
+  <action name="actionAbout">
+   <property name="text">
+    <string>O programe</string>
    </property>
   </action>
  </widget>
@@ -278,6 +377,102 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>actionpush_relabel</sender>
+   <signal>triggered()</signal>
+   <receiver>MyPainterClass</receiver>
+   <slot>segmentuj_push()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>306</x>
+     <y>255</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionAbout</sender>
+   <signal>triggered()</signal>
+   <receiver>MyPainterClass</receiver>
+   <slot>help()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>306</x>
+     <y>259</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton</sender>
+   <signal>clicked()</signal>
+   <receiver>MyPainterClass</receiver>
+   <slot>show_object()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>593</x>
+     <y>212</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>406</x>
+     <y>26</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_2</sender>
+   <signal>clicked()</signal>
+   <receiver>MyPainterClass</receiver>
+   <slot>show_back()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>593</x>
+     <y>401</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>558</x>
+     <y>26</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_3</sender>
+   <signal>clicked()</signal>
+   <receiver>MyPainterClass</receiver>
+   <slot>cisti()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>593</x>
+     <y>430</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>382</x>
+     <y>171</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>prepinac</sender>
+   <signal>clicked()</signal>
+   <receiver>MyPainterClass</receiver>
+   <slot>refresh_edges()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>475</x>
+     <y>477</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>514</x>
+     <y>495</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>ActionOpen()</slot>
@@ -288,5 +483,12 @@
   <slot>slot2()</slot>
   <slot>grayscale()</slot>
   <slot>cisti()</slot>
+  <slot>segmentuj_push()</slot>
+  <slot>help()</slot>
+  <slot>slot1()</slot>
+  <slot>show_object()</slot>
+  <slot>show_pixels()</slot>
+  <slot>show_back()</slot>
+  <slot>refresh_edges()</slot>
  </slots>
 </ui>

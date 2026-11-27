@@ -405,41 +405,7 @@ void graf::nastav_kapacita_n_susedov(int index, int sused, int value)
 	}*/
 }
 
-QVector<int> graf::najdi_susedov_skapacitou(int index)
-{
-	QVector<int> vysledok;
-	vysledok.clear();
-	if (index < 0) return vysledok;
-	int sused = najdi_n_suseda(index, 0);
-	if (sused > -1) 
-	{
-		if (kapacity_n_vertikalne[index] > 0)
-			vysledok.push_back(sused);
-	}
-	sused = najdi_n_suseda(index, 1);
-	if (sused > -1)
-	{
-		if (kapacity_n_horizontalne[index] > 0)
-			vysledok.push_back(sused);
-	}
-	sused = najdi_n_suseda(index, 2);
-	if (sused > -1)
-	{
-		if (kapacity_n_vertikalne[sused] > 0)
-			vysledok.push_back(sused);
-	}
-	sused = najdi_n_suseda(index, 3);
-	if (sused > -1)
-	{
-		if (kapacity_n_horizontalne[sused] > 0)
-			vysledok.push_back(sused);
-	}
 
-
-
-	return vysledok;
-
-}
 
 
 void graf::nastav_n_vsmere(int index, int smer, int value)
@@ -476,6 +442,43 @@ void graf::nastav_n_vsmere(int index, int smer, int value)
 	return;
 	
 }
+
+QVector<int> graf::najdi_susedov_skapacitou(int index)
+{
+	QVector<int> vysledok;
+	vysledok.clear();
+	if (index < 0) return vysledok;
+	int sused = najdi_n_suseda(index, 0);
+	if (sused > -1)
+	{
+		if (kapacity_n_vertikalne[index] > 0)
+			vysledok.push_back(sused);
+	}
+	sused = najdi_n_suseda(index, 1);
+	if (sused > -1)
+	{
+		if (kapacity_n_horizontalne[index] > 0)
+			vysledok.push_back(sused);
+	}
+	sused = najdi_n_suseda(index, 2);
+	if (sused > -1)
+	{
+		if (kapacity_n_vertikalne[sused] > 0)
+			vysledok.push_back(sused);
+	}
+	sused = najdi_n_suseda(index, 3);
+	if (sused > -1)
+	{
+		if (kapacity_n_horizontalne[sused] > 0)
+			vysledok.push_back(sused);
+	}
+
+
+
+	return vysledok;
+
+}
+
 
 void graf::vypis_n()
 {

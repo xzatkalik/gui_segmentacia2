@@ -47,9 +47,9 @@ public:
 
 	void nastav_kapacita_n_susedov(int index, int sused, int value);
 
-	QVector<int> najdi_susedov_skapacitou(int index);
-
 	void nastav_n_vsmere(int index, int smer, int value);
+
+	QVector<int> najdi_susedov_skapacitou(int index);
 
 	void vypis_n();
 

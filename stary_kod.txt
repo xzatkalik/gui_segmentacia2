@@ -1,0 +1,355 @@
+while (pokracuj) {
+		//cout << "///****START****\\\\" << endl;
+		//pokracuj = false;
+		//prvy = true;
+		//pracovny.vypis_s_a_t();
+		if (prvy)
+		{
+			indexy_vrcholy.clear();
+			odkial_vrcholy.clear();
+
+			for (int i = 0; i < pracovny.pocet_vrcholov(); i++)
+			{
+				//cout << "tu " << i << " kapacita: "<< pracovny.hodnota_s(i) << endl;
+				if (pracovny.hodnota_s(i) > 0)
+				{
+					indexy_vrcholy.push_back(i);
+					odkial_vrcholy.push_back(-1);
+
+
+				}
+
+			}
+			prvy = false;
+		}
+		else
+		{
+
+			for (int i = 0; i < indexy_vrcholy.size(); i++)
+			{
+				//cout << "tu " << i << " kapacita: "<< pracovny.hodnota_s(i) << endl;
+				int index = indexy_vrcholy[i];
+				if (pracovny.hodnota_s(index) > 0)
+				{
+					
+
+
+				}
+				else
+				{
+					indexy_vrcholy.erase(indexy_vrcholy.begin()+i);
+					odkial_vrcholy.erase(odkial_vrcholy.begin()+i);
+				}
+
+			}
+		}
+		if (indexy_vrcholy.size() < 1)
+		{
+			pokracuj = false;
+			break;
+		}
+
+		//cout << "Najdene s S: " << indexy_vrcholy.size() << endl;
+
+		vector<int> cesta;
+		cesta.clear();
+
+		int akt;
+		bool nie_je = true;
+
+
+
+		bool nonstop = true;
+		int fronta_i = 0;
+
+		while (nonstop)
+		//for (int fronta_i = 0; fronta_i < indexy_vrcholy.size(); fronta_i++)
+		{
+			akt = indexy_vrcholy[fronta_i];
+			//cout << " pokial: " << indexy_vrcholy.size() << endl;
+
+			bool nenaslo_t = true;
+
+			//cout << "kapacita t: " << pracovny.hodnota_t(akt) << " a aktualny: " << akt <<endl;
+
+			if (0 < pracovny.hodnota_t(akt))
+			{
+				cesta.push_back(akt);
+				cout << "mam T a akt je: " << akt <<endl;
+				nenaslo_t = false;
+				nonstop = false;
+				break;
+			}
+			if (nenaslo_t)
+			{
+				//cout << "TU v IFE" << endl;
+				/*for (int j = 0; j < pracovny.pocet_vrcholov(); j++)
+				{*/
+				
+				
+
+
+
+
+				/* FUNGOVALO ALE POMALY 
+				nie_je = true;
+				for (int smer = 0; smer < 4; smer++)
+				{
+					int isused = pracovny.najdi_n_suseda_skapacitou(akt, smer);
+					if (isused > -1)
+					{
+						for (int vv = 0; vv < indexy_vrcholy.size(); vv++)
+						{
+							if (indexy_vrcholy[vv] == isused)
+							{
+								nie_je = false;
+								break;
+							}
+						}
+						if (nie_je)
+						{
+							indexy_vrcholy.push_back(isused);
+							odkial_vrcholy.push_back(akt);
+						}
+					
+
+					}
+				}
+				*/
+
+				/*pokus o zrychlenie I FUNGOVAL RYCHLEJSIE*/
+				/*
+
+				int isused[4];
+				bool nie_je[4];
+
+				for (int smer = 0; smer < 4; smer++)
+				{
+					 isused[smer] = pracovny.najdi_n_suseda_skapacitou(akt, smer);
+				}
+
+				for (int smer = 0; smer < 4; smer++)
+				{
+					
+					if (isused[0] > -1 || isused[1] > -1 || isused[2] > -1 || isused[3] > -1)
+					{
+						for (int vv = 0; vv < indexy_vrcholy.size(); vv++)
+						{
+							for (int smer = 0; smer < 4; smer++)
+							{
+								if (indexy_vrcholy[vv] == isused[smer])
+								{
+									nie_je[smer] = false;
+									
+								}
+							}
+
+
+
+							
+						}
+						for (int smer = 0; smer < 4; smer++)
+						{
+							if (nie_je[smer])
+							{
+								indexy_vrcholy.push_back(isused[smer]);
+								odkial_vrcholy.push_back(akt);
+							}
+						}
+						
+
+
+					}
+				}
+				*/
+				
+					
+				/*pokus o zrychlenie III */
+
+
+				int isused;
+				//bool nie_je[4];
+
+				for (int smer = 0; smer < 4; smer++)
+				{
+					isused = pracovny.najdi_n_suseda_skapacitou(akt, smer);
+					if (isused > -1)
+					{
+						if (indexy_vrcholy.contains(isused) == false)
+						{
+							indexy_vrcholy.push_back(isused);
+							odkial_vrcholy.push_back(akt);
+						}
+					}
+
+				}
+						
+			}
+					
+
+			fronta_i++;
+			if (fronta_i >= indexy_vrcholy.size())
+			{
+				nonstop = false;
+			}
+
+
+		}/*koniec whilu*/
+
+			cout << "----Zostavenie CESTY----" << endl;
+		if (cesta.size() == 0)
+		{
+			cout << "vesta NULA" << endl;
+			//	continue;
+			pokracuj = false;
+			break;
+
+		}
+
+		if (indexy_vrcholy.size() < 1)
+		{
+			cout << "vrcholy NULA" << endl;
+			//	continue;
+			pokracuj = false;
+			//return;
+
+		}
+		//cout << cesta.size();
+
+		while (cesta.back() != -1)
+		{
+			akt = cesta.back();
+			for (int i = 0; i < indexy_vrcholy.size(); i++)
+			{
+				if (akt == indexy_vrcholy[i])
+				{
+					cesta.push_back(odkial_vrcholy[i]);
+					//	cout << "pridavam: " << odkial_vrcholy[i] << " pre " << akt << endl;
+
+				}
+			}
+		}
+
+		/*for (int i = 0; i < cesta.size(); i++)
+		{
+			cout << " hodnota cesty: " << cesta[i] << endl;
+
+		}*/
+		cesta.pop_back();
+
+		if (cesta.size() < 1)
+		{
+			cout << "vesta NULA" << endl;
+			//	continue;
+			pokracuj = false;
+			break;
+
+		}
+
+		
+		vector<int> rezervy;
+		rezervy.clear();
+
+		rezervy.push_back(pracovny.hodnota_s(cesta.back()));
+		rezervy.push_back(pracovny.hodnota_t(cesta.front()));
+
+		if (cesta.size() > 1)
+		{
+			for (int i = 0; i < cesta.size() - 1; i++)
+			{
+
+				rezervy.push_back(pracovny.kapacita_n_susedov(cesta[i], cesta[i + 1]));
+
+			}
+		}
+
+		int rezerva_minimum = rezervy[0];
+		for (int i = 1; i < rezervy.size(); i++)
+		{
+			if (rezervy[i] < rezerva_minimum)
+			{
+				rezerva_minimum = rezervy[i];
+			}
+
+		}
+		cout << endl << "rezervy rezerva_minimum: " << rezerva_minimum << endl;
+		if (rezerva_minimum == 0)
+		{
+			cout << "koniec cez minima" << endl;
+			//continue;
+			pokracuj = false;
+			break;
+		}
+		
+		//cout << "--------Plnenie kapacit--------" << endl << endl;
+
+
+		pracovny.nastav_s(cesta.back(),(pracovny.hodnota_s(cesta.back()) - rezerva_minimum));
+		pracovny.nastav_t(cesta.front(), (pracovny.hodnota_t(cesta.front()) - rezerva_minimum));
+
+		
+		if (cesta.size() > 1)
+		{
+			//pracovny.vypis_n();
+			for (int i = 0; i < cesta.size() - 1; i++)
+			{
+				pracovny.nastav_kapacita_n_susedov(cesta[i], cesta[i + 1], (-1 * rezerva_minimum));
+
+			}
+			//pracovny.vypis_n();
+		}
+		
+	}
+
+
+
+
+
+	std::cout << "ZAPIS" << endl;
+		
+			//sort(indexy_vrcholy.begin(), indexy_vrcholy.end());
+			bool je = false;
+			for (int i = 0; i < rozmer_x; i++)
+			{
+				for (int j = 0; j < rozmer_y; j++)
+				{
+					int index = pracovny.rataj_index(i, j);
+					je = false;
+					for (int k = 0; k < indexy_vrcholy.size(); k++)
+					{
+						if (indexy_vrcholy[k] == index)
+						{
+							je = true;
+
+
+
+							//indexy_vrcholy.erase(indexy_vrcholy.begin()+(k));
+						}
+
+					}
+					//if (indexy_vrcholy[indexy_vrcholy.size()-1] == index)
+					if(je)
+					{
+						if (ui->farby->isChecked())
+						{
+							farba_tmp.setRed(255);
+							farba_tmp.setGreen(255);
+							farba_tmp.setBlue(255);
+
+							image.setPixelColor(i, j, farba_tmp);
+						}
+						//indexy_vrcholy.erase(indexy_vrcholy.begin());
+						//indexy_vrcholy.pop_back();
+					}
+					else
+					{
+						farba_tmp.setRed(0);
+						farba_tmp.setGreen(200);
+						farba_tmp.setBlue(0);
+
+						image.setPixelColor(i, j, farba_tmp);
+					}
+				}
+			
+		}
+		update();

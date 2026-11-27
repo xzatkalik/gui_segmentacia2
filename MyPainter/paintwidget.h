@@ -6,11 +6,16 @@
 #include <QPoint>
 #include <QWidget>
 #include <QtWidgets>
+#include <QLabel>
 #include <iostream>
 #include <QVector>
 #include <QQueue>
 #include <vector>
+#include <algorithm> 
 #include "graf.h"
+#include "graf2.h"
+#include <QProgressDialog>
+#include <QProgressBar>
 
 #include"ui_mypainter.h"
 
@@ -32,7 +37,7 @@ typedef struct vrchol {
 	int value;
 
 };*/
-/*
+
 typedef struct hrana
 {
 	int kapacita;
@@ -47,12 +52,6 @@ typedef struct vrchol
 	int kapacity[4];
 	int indexy_susedov[4];
 }vrchol;
-*/
-typedef struct vrcholy {
-int index;
-int odkial;
-
-};
 class PaintWidget : public QWidget
 {
 	Q_OBJECT
@@ -65,6 +64,8 @@ public:
 	bool saveImage(const QString &fileName);
 	void setPenColor(const QColor &newColor);
 	void setPenWidth(int newWidth);
+
+	void zobraz_pixely(bool objekt);
 
 	bool isModified() const { return modified; }
 	QColor penColor() const { return myPenColor; }
@@ -81,8 +82,17 @@ public:
 	void segmentacia2();
 
 	void segmentacia_objekt();
+	void segmentacia_push();
+
+	void prepis_data();
+
+	int preved_obrazok_na_graf();
+
+	int preved_obrazok_na_graf_farebny();
 
 	void graf_test();
+
+	void segmentacia_push_BACKUP();
 
 protected:
 	void mousePressEvent(QMouseEvent *event) Q_DECL_OVERRIDE;
@@ -115,7 +125,10 @@ private:
 	QImage image;
 	QPoint lastPoint;
 
-	graf pracovny;
+	graf2 pracovny;
+	QVector<int> indexy_vrcholy;
+	QVector<bool> najdene;
+	bool segmentacia_bola;
 };
 
 #endif // PAINTWIDGET_H

@@ -4,6 +4,8 @@
 #include <QtWidgets/QMainWindow>
 #include "ui_mypainter.h"
 #include "paintwidget.h"
+#include <QMessageBox>
+
 
 class MyPainter : public QMainWindow
 {
@@ -19,8 +21,15 @@ public slots:
 	void EffectClear();
 	void ActionNew();
 	void segmentuj();
+	void segmentuj_push();
 	void grayscale();
 	void cisti();
+	void help();
+	void show_object();
+	void show_back();
+	void show_pixels();
+	void refresh_edges();
+
 
 private:
 	Ui::MyPainterClass *ui;
