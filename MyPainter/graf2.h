@@ -47,6 +47,7 @@ public:
 
 	int daj_kapacita_t(int index);
 
+	int daj_rezerva_s(int index);
 	int daj_rezerva_t(int index);
 
 	void nastav_kapacita_n_horizontalne(int index, int value);

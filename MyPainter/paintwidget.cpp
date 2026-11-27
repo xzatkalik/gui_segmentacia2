@@ -1,3 +1,5 @@
+#include <QElapsedTimer>
+#include <algorithm>
 #include "paintwidget.h"
 
 using namespace std;
@@ -335,277 +337,145 @@ void PaintWidget::segmentacia2()
 void PaintWidget::segmentacia_objekt()
 {
 	segmentacia_bola = true;
+	QElapsedTimer timer;
+	timer.start();
+
 	int chyba = preved_obrazok_na_graf();
 	if (chyba != 0)
 	{
 		return;
 	}
-		
-	//vector<int> s_linky_kapacita;
-	//vector<int> t_linky_kapacita;
 
-	//QVector<int> indexy_vrcholy;
-	//vector<int> indexy_vrcholy;
-	vector<int> predosle_vrcholy;
-	//QVector<int> odkial_vrcholy;
+	int n_vrcholov = pracovny.pocet_vrcholov();
+	long long max_flow = 0;
 
-	QVector<int> odkial_vrcholy;
-	
-
-	//************************************************************************************************
-	//
-	//
-	//HLADANIE
-	//
-	//
-	//**********************************************************************************************/
-
-
-	//int pocitadlo = 0;
-	
-
-	/*naplnenie s a t dlzka 2*/
-	for (int i = 0; i < pracovny.pocet_vrcholov();i++)
+	// 1. Predspracovanie ciest dlzky 2 (S -> u -> T)
+	for (int i = 0; i < n_vrcholov; i++)
 	{
 		int value_s = pracovny.daj_kapacita_s(i);
 		int value_t = pracovny.daj_kapacita_t(i);
-		//int rezerva = abs(value_s - value_t);
-		//std::cout << "hodnota s : " << value_s << " hodnota t: " << value_t << " rezerva: "  << rezerva << endl;
-		//std::cout << "hodnota s : " << value_s << " hodnota t: " << value_t << endl;
-		
 		if (value_s > 0 && value_t > 0)
 		{
-			
-			/*
-			pracovny.nastav_s(i, pracovny.hodnota_s(i) - rezerva);
-			pracovny.nastav_t(i, pracovny.hodnota_t(i) - rezerva);*/
-			if (value_t > value_s)
-			{
-				pracovny.nastav_kapacita_s(i, 0);
-				pracovny.nastav_kapacita_t(i, value_t - value_s);
-			}
-			else if (value_t < value_s)
-			{
-				pracovny.nastav_kapacita_s(i, value_s - value_t);
-				pracovny.nastav_kapacita_t(i, 0);
-			}
-			else if (value_t == value_s)
-			{
-				pracovny.nastav_kapacita_s(i, 0);
-				pracovny.nastav_kapacita_t(i, 0);
-			}
-		//	std::cout << "PO hodnota s : " << pracovny.hodnota_s(i) << " hodnota t: " << pracovny.hodnota_t(i) << endl;
+			int delta = std::min(value_s, value_t);
+			pracovny.nastav_tok_s(i, delta);
+			pracovny.nastav_tok_t(i, delta);
+			max_flow += delta;
 		}
-
 	}
-	std::cout << "DOKONCENIE HRAN O DLZKE 2" << endl;
-	
-	
 
 	indexy_vrcholy.clear();
-	odkial_vrcholy.clear();
-	
-	QQueue<int> indexs;
-	//QQueue<int> froms;
+	najdene.resize(n_vrcholov);
+	QVector<int> predchodca(n_vrcholov, -1);
 
-	
-	najdene.resize(pracovny.pocet_vrcholov());
-	for (int index = 0; index < najdene.size(); index++)
+	QProgressDialog pracujuce_okno("Segmentujem (Edmonds-Karp)...", "Zastav segmentaciu", 0, 0, this);
+	pracujuce_okno.setWindowTitle("Segmentacia obrazu");
+	pracujuce_okno.show();
+	pracujuce_okno.setWindowModality(Qt::WindowModal);
+
+	// 2. Hlavna slucka Edmonds-Karp (BFS hladanie najkratsich zlepsujucich ciest v rezidualnom grafe)
+	bool uspech = true;
+	int iter = 0;
+	while (uspech)
 	{
-		najdene[index] = false;
-	}
-	
-	for (int i = 0; i < pracovny.pocet_vrcholov(); i++)
-	{
-		if (pracovny.daj_kapacita_s(i) > 0)
+		uspech = false;
+		iter++;
+		if (iter % 50 == 0)
 		{
-			indexy_vrcholy.push_back(i);
-			odkial_vrcholy.push_back(-1);
-
-			indexs.enqueue(i);
-			najdene[i] = true;
-			//froms.enqueue(-1);
-		}
-
-	}
-
-	
-		
-	
-
-		bool uspech = true;
-		QVector<int> indexy_froms;
-		QVector<int> odkial_froms;
-		QVector<bool> najdene_froms;
-		indexy_froms = indexy_vrcholy;
-		odkial_froms = odkial_vrcholy;
-		najdene_froms = najdene;
-		
-
-		QProgressDialog pracujuce_okno("Segmentujem...", "Zastav segmentaciu", 0, indexy_vrcholy.size(), this);
-		pracujuce_okno.setWindowTitle("Segmentacia obrazu");
-		pracujuce_okno.show();
-		pracujuce_okno.setWindowModality(Qt::WindowModal);
-		int pred = indexy_vrcholy.size();
-		int iter = 0;
-		while (uspech)
-		{
-						/*
-			indexy_vrcholy.clear();
-			odkial_vrcholy.clear();
-			for (int index = 0; index < najdene.size(); index++)
-			{
-				najdene[index] = false;
-			}
-
-			for (int i = 0; i < pracovny.pocet_vrcholov(); i++)
-			{
-				if (pracovny.hodnota_s(i) > 0)
-				{
-					indexy_vrcholy.push_back(i);
-					odkial_vrcholy.push_back(-1);
-					najdene[i] = true;
-				}
-
-			}*/
-			indexy_vrcholy = indexy_froms;
-			odkial_vrcholy = odkial_froms;
-			najdene = najdene_froms;
-			if (indexy_vrcholy.size() < 1)
-			{
-				uspech = false;
-			}
-			int uu = 1;
-			std::cout << "prvok i" << uu << " " << indexy_vrcholy[uu] << " " << indexy_froms[uu] << " indexy vrholy size: " << indexy_vrcholy.size() << endl;
-			
-			iter++;
 			QApplication::processEvents();
 			if (pracujuce_okno.wasCanceled())
 				break;
-			pracujuce_okno.setValue(iter);
-			pracujuce_okno.setLabelText("Segmentujem... Pocet hotovych iteracii: " + QString::number(iter));
+		}
 
+		QQueue<int> fronta;
+		for (int i = 0; i < n_vrcholov; i++)
+		{
+			najdene[i] = false;
+			predchodca[i] = -1;
+			if (pracovny.daj_rezerva_s(i) > 0)
+			{
+				fronta.enqueue(i);
+				najdene[i] = true;
+			}
+		}
+
+		int ciel_t = -1;
+		while (!fronta.isEmpty())
+		{
+			int u = fronta.dequeue();
+			if (pracovny.daj_rezerva_t(u) > 0)
+			{
+				ciel_t = u;
+				uspech = true;
+				break;
+			}
+
+			for (int d = 0; d < 4; d++)
+			{
+				int v = pracovny.najdi_suseda_rezerva_smer(u, d);
+				if (v > -1 && !najdene[v])
+				{
+					najdene[v] = true;
+					predchodca[v] = u;
+					fronta.enqueue(v);
+				}
+			}
+		}
+
+		if (uspech && ciel_t > -1)
+		{
 			QVector<int> cesta;
-			int index_cestys;
-			cesta.clear();
-			uspech = false;
-			int isused = -1;
-			for (int i = 0; i < indexy_vrcholy.size(); i++)
+			int curr = ciel_t;
+			while (curr != -1)
 			{
-				//cout << "kapacita : " << indexy_vrcholy[i] << " "<< pracovny.hodnota_t(indexy_vrcholy[i]) << endl;
-				if (pracovny.daj_kapacita_t(indexy_vrcholy[i]) < 1)
-				{
-					for (int d = 0; d < 4; d++)
-					{
-						isused = pracovny.najdi_n_suseda_skapacitou(indexy_vrcholy[i], d);
-						if (isused > -1)
-						{
-							if (najdene[isused] == false) {
-								indexy_vrcholy.push_back(isused);
-								odkial_vrcholy.push_back(indexy_vrcholy[i]);
-								najdene[isused] = true;
-							}
-
-						}
-					}
-				}
-				else
-				{
-					//cout << "mam T " << endl;
-					//odkial_vrcholy.push_back(indexy_vrcholy[i]);
-					cesta.push_back(indexy_vrcholy[i]);
-					uspech = true;
-					break;
-				}
+				cesta.push_back(curr);
+				curr = predchodca[curr];
 			}
-			if (uspech)
+
+			int rezerva_minimum = std::min(pracovny.daj_rezerva_s(cesta.back()), pracovny.daj_rezerva_t(cesta.front()));
+			for (int i = 0; i < cesta.size() - 1; i++)
 			{
-			//cout << "NAJDENE" << endl;
-					while (cesta.back() != -1)
-					{
-						//if (!(indexy_vrcholy.contains(cesta.back())))
-						//{
-						int iod = indexy_vrcholy.indexOf(cesta.back());
-						cesta.push_back(odkial_vrcholy[iod]);
-						//}
-					}
-					cesta.pop_back();
-					vector<int> rezervy;
-					rezervy.clear();
-
-					index_cestys = cesta.back();
-					rezervy.push_back(pracovny.daj_kapacita_s(cesta.back()));
-					rezervy.push_back(pracovny.daj_kapacita_t(cesta.front()));
-					for (int i = 0; i < cesta.size() - 1; i++)
-					{
-						rezervy.push_back(pracovny.kapacita_n_susedov(cesta[i], cesta[i + 1]));
-					}
-					int rezerva_minimum = rezervy[0];
-					for (int i = 1; i < rezervy.size(); i++)
-					{
-						if (rezervy[i] < rezerva_minimum)
-						{
-							rezerva_minimum = rezervy[i];
-						}
-
-					}
-					pracovny.nastav_kapacita_s(cesta.back(), (pracovny.daj_kapacita_s(cesta.back()) - rezerva_minimum));
-					pracovny.nastav_kapacita_t(cesta.front(), (pracovny.daj_kapacita_t(cesta.front()) - rezerva_minimum));
-					for (int i = 0; i < cesta.size() - 1; i++)
-					{
-
-						//cout << i << " jeho " << cesta[i] << " a " << cesta[i + 1] << " a kapacita " << pracovny.kapacita_n_susedov(cesta[i], cesta[i + 1]) << endl;
-						pracovny.nastav_kapacita_n_susedov(cesta[i], cesta[i + 1], (-1 * rezerva_minimum));
-
-					}
-
-
-				}
-			
-			
-			if (pracovny.daj_kapacita_s(index_cestys) <= 0)
-			{
-				int i = indexy_froms.indexOf(index_cestys);
-				//for (int i = 0; i < indexy_froms.size(); i++)
-				//{
-					
-					//if (indexy_froms[i] == index_cestys) 
-					//{ 
-						//cout << "nas i cko: " << i << " do " << indexy_froms.size() << " velkost skade: " << odkial_froms.size() << " najdene velkost: " << najdene_froms.size() << endl;
-						najdene_froms[indexy_froms[i]] = false;
-						indexy_froms.remove(i);
-						odkial_froms.remove(i);
-						//cout << "MAZEM:  " <<indexy_froms[i] << "  na   "<< i  << endl;
-						//break;
-					//}
-				//}
+				int rez = pracovny.daj_rezerva_n(cesta[i + 1], cesta[i]);
+				if (rez < rezerva_minimum)
+					rezerva_minimum = rez;
 			}
-			
-		}//koniec while
-		
-		
-	
+
+			pracovny.nastav_tok_s(cesta.back(), pracovny.daj_tok_s(cesta.back()) + rezerva_minimum);
+			pracovny.nastav_tok_t(cesta.front(), pracovny.daj_tok_t(cesta.front()) + rezerva_minimum);
+			for (int i = 0; i < cesta.size() - 1; i++)
+			{
+				pracovny.pridaj_tok_n_susedov(cesta[i + 1], cesta[i], rezerva_minimum);
+			}
+			max_flow += rezerva_minimum;
+		}
+	}
+
+	// 3. Rekonstrukcia minimalneho rezu (dosiahnutelnost z S v rezidualnom grafe)
+	indexy_vrcholy.clear();
+	for (int i = 0; i < n_vrcholov; i++)
+	{
+		najdene[i] = false;
+		if (pracovny.daj_rezerva_s(i) > 0)
+		{
+			indexy_vrcholy.push_back(i);
+			najdene[i] = true;
+		}
+	}
+
 	for (int i = 0; i < indexy_vrcholy.size(); i++)
 	{
 		for (int d = 0; d < 4; d++)
 		{
-			int isused = pracovny.najdi_n_suseda_skapacitou(indexy_vrcholy[i], d);
-			if (isused > -1)
+			int isused = pracovny.najdi_suseda_rezerva_smer(indexy_vrcholy[i], d);
+			if (isused > -1 && !najdene[isused])
 			{
-				if (najdene[isused] == false)
-				{
-					indexy_vrcholy.push_back(isused);
-					najdene[isused] = true;
-				}
+				indexy_vrcholy.push_back(isused);
+				najdene[isused] = true;
 			}
 		}
 	}
 
+	std::cout << "[Edmonds-Karp] Max flow: " << max_flow << " | Cas: " << timer.elapsed() << " ms | Objekt pixelov: " << indexy_vrcholy.size() << std::endl;
 	prepis_data();
-	
-
-
-	
 }
 
 void PaintWidget::graf_test()
@@ -732,7 +602,8 @@ void PaintWidget::graf_test()
 void PaintWidget::segmentacia_push()
 {
 	segmentacia_bola = true;
-	int s_vyska = ui->spinBox->value();
+	QElapsedTimer timer;
+	timer.start();
 
 	int chyba = preved_obrazok_na_graf();
 	if (chyba != 0)
@@ -740,288 +611,170 @@ void PaintWidget::segmentacia_push()
 		return;
 	}
 
-	//************************************************************************************************
-	//HLADANIE
-	//*********************************************************************************************
-	/*QProgressDialog pracujuce_okno("Segmentujem...", "Zrus segmentaciu", 0, pracovny.pocet_vrcholov(), this);;
-	//pracujuce_okno.setLabelText("Segmentujem");
-	//pracujuce_okno.setWindowTitle("SGMENTATION ON PROGRESS");
-	pracujuce_okno.show();
-	pracujuce_okno.setWindowModality(Qt::WindowModal);*/
-	
-	/*QMessageBox okno;
-	okno.setText("Pocet zostavajucich bodov je : ");
-	okno.setVisible(TRUE);
-	system("pause");*/
+	int n_vrcholov = pracovny.pocet_vrcholov();
+	int s_vyska = n_vrcholov; // Kanonicka vyska zdroja h(S) = |V|
 
-	QVector<int> nadbytok;
-	QVector<int> vyska;
-	int preflow_s = 0;
-	int preflow_t = 0;
-
-	nadbytok.resize(pracovny.pocet_vrcholov());
-	vyska.resize(pracovny.pocet_vrcholov());
-
-	//cistenie a zakladne nastavenie
-	for (int i = 0; i < pracovny.pocet_vrcholov(); i++)
-	{
-		nadbytok[i] = 0;
-		vyska[i] = 0;
-	}//koniec cistenia a zakladneho anstavenia
-
-	//QVector<bool> najdene;
+	QVector<int> nadbytok(n_vrcholov, 0);
+	QVector<int> vyska(n_vrcholov, 0);
 	QQueue<int> indexy_nadbytkov;
-	//QVector<int> indexy_nadbytkov;
-	indexy_nadbytkov.clear();
-	najdene.resize(pracovny.pocet_vrcholov());
-	for (int index = 0; index < najdene.size(); index++)
-	{
-		najdene[index] = false;
-	}
-	/*naplnenie s a t dlzka 2*/
-	for (int i = 0; i < pracovny.pocet_vrcholov(); i++)
-	{
-		int value_s = pracovny.daj_kapacita_s(i);
-		int value_t = pracovny.daj_kapacita_t(i);
-		if (value_s > 0 && value_t > 0)
-		{
-			vyska[i] = 1;
-			pracovny.nastav_tok_s(i, value_s);
-
-			if (value_t >= value_s)
-			{
-				pracovny.nastav_tok_t(i, value_s);
-				nadbytok[i] = 0;
-				preflow_t += value_s;
-			}
-			else if (value_t < value_s)
-			{
-				pracovny.nastav_tok_t(i, value_t);
-				nadbytok[i] = value_s - value_t;
-				//indexy_nadbytkov.push_back(i);
-				indexy_nadbytkov.enqueue(i);
-				najdene[i] = true;
-				preflow_t += value_t;
-			}
-			preflow_s += value_s;
-		}
-
-	}
-	std::cout << "DOKONCENIE HRAN O DLZKE 2" << endl;
-	/*
-	for (int i = 0; i < pracovny.pocet_vrcholov(); i++)
-	{
-	int value_s = pracovny.daj_kapacita_s(i);
-	pracovny.nastav_tok_s(i, value_s);
-	nadbytok[i] = value_s;
-	vyska[i] = 1;
-	preflow_s += value_s;
-
-	}*/
-
-	//std::cout << "tok do systemu: " << preflow_s << " zo systemu: " << preflow_t << endl;
-	
-	QVector<int> odkial_vrcholy;
-	//QVector<int> indexy_vrcholy;
-	indexy_vrcholy.clear();
-	odkial_vrcholy.clear();
-
-	bool existuje_nadbytok = true;
-
-	QProgressDialog pracujuce_okno("Segmentujem...", "Zastav segmentaciu", 0, indexy_nadbytkov.size(), this);
-	pracujuce_okno.setWindowTitle("Segmentacia obrazu");
-	pracujuce_okno.show();
-	pracujuce_okno.setWindowModality(Qt::WindowModal); 
-
-	int pred = indexy_nadbytkov.size();
-	
-			//for (int k = 0; k < indexy_nadbytkov.size(); k++)
-			while(!indexy_nadbytkov.isEmpty())
-			{
-				QApplication::processEvents();
-				if (pracujuce_okno.wasCanceled())
-					break;
-				//int index = nadbytok[indexy_nadbytkov[k]];
-				int index = indexy_nadbytkov.dequeue();
-
-				std::cout << "BEz. " << index << " a pocet " << indexy_nadbytkov.size() << endl;
-				pracujuce_okno.setValue(pred - indexy_nadbytkov.size());
-				//pracujuce_okno.show();
-				/*okno.setText("Pocet zostavajucich bodov je : 20");
-				okno.open();*/
-
-				while (nadbytok[index] > 0)
-				{
-					bool no_push = true;
-					//susedia t
-					/*test na susedov t*/
-					if (pracovny.daj_rezerva_t(index) > 0)
-					{
-						int delta = min(nadbytok[index], pracovny.daj_rezerva_t(index)); //vyber MIN[exces[index], rezerva[index, sused]]
-						pracovny.nastav_tok_t(index, pracovny.daj_tok_t(index) + delta);
-						nadbytok[index] -= delta;
-						no_push = false;
-
-					}/*koniec testu na susedov t*/
-					/*test na susedov*/
-					for (int d = 0; d < 4; d++)
-					{
-						int sused = pracovny.najdi_suseda_rezerva_smer(index, d);
-						//susedia n
-						if (sused > -1 && d > -1)
-						{
-							if (vyska[index] > vyska[sused])
-							{
-								int rezerva = pracovny.daj_rezerva_n(index, sused);
-								int delta = min(nadbytok[index], rezerva); //vyber MIN[exces[index], rezerva[index, sused]]
-								pracovny.pridaj_tok_n_susedov(index, sused, delta);
-								nadbytok[index] -= delta;
-								nadbytok[sused] += delta;
-								if (najdene[sused] == false && vyska[sused] < s_vyska)
-								{
-									//indexy_nadbytkov.push_back(sused);
-									indexy_nadbytkov.enqueue(sused);
-									najdene[sused] = true;
-								}
-								no_push = false;
-							}
-						}
-							
-					}/*koniec testu na susedov*/
-					 //susedia s
-					/*test na susedov s*/
-					if (vyska[index] > s_vyska)
-					//if (vyska[index] > pracovny.pocet_vrcholov())
-						{
-							if (pracovny.daj_tok_s(index) > 0)
-							{
-								int delta = min(nadbytok[index], pracovny.daj_tok_s(index)); //vyber MIN[exces[index], rezerva[index, sused]]
-								pracovny.nastav_tok_s(index, pracovny.daj_tok_s(index) - delta);
-								nadbytok[index] -= delta;
-								no_push = false;
-
-							}
-							else
-							{
-								cout << "nemam s tok" << endl;
-								for (int d = 0; d < 4; d++)
-								{
-									int sused = pracovny.najdi_n_suseda_skapacitou(index, d);
-									if (sused > -1)
-									{
-										if (vyska[index] > vyska[sused])
-										{
-											int delta = min(nadbytok[index], pracovny.daj_tok_n(index, d)); //vyber MIN[exces[index], rezerva[index, sused]]
-											pracovny.pridaj_tok_n_susedov(index, sused, -1 * delta);
-											nadbytok[index] -= delta;
-											nadbytok[sused] += delta;
-											if (najdene[sused] == false && vyska[sused] < s_vyska)
-											{
-												//indexy_nadbytkov.push_back(sused);
-												indexy_nadbytkov.enqueue(sused);
-												najdene[sused] = true;
-											}
-											no_push = false;
-										}
-									}
-								}
-							}
-						//najdene[index] = false;
-
-						}/*koniec testu na susedov s*/
-					
-					
-					
-
-
-
-					if (no_push)
-					{
-						//vyska[index] = vyska[index] + pracovny.pocet_vrcholov() / 5;
-						/*int min_height = 10*pracovny.pocet_vrcholov();
-						for (int d = -2; d < 4; d++)
-						{
-							int sused = pracovny.najdi_suseda_rezerva_smer(index, d);
-							if (sused == pracovny.pocet_vrcholov() + 1)
-							{
-								min_height = min(min_height, pracovny.pocet_vrcholov());
-								vyska[index] = min_height + 1;
-							}
-							else if (sused == -10)
-							{
-								min_height = min(min_height, 0);
-								vyska[index] = min_height + 1;
-							}
-							else if (sused > -1 && d > -1)
-							{
-								min_height = min(min_height, vyska[sused]);
-								vyska[index] = min_height + 1;
-							}
-							
-						}*/
-					vyska[index]++;
-					}
-				
-				}
-				najdene[index] = false;
-				//indexy_nadbytkov.pop_front();
-				/*int max_vyska = 0;
-				for (int i = 0; i < indexy_nadbytkov.size(); i++)
-				{
-					if (vyska[indexy_nadbytkov[i]] > vyska[max_vyska])
-					{
-						indexy_nadbytkov.swap(i, 0);
-						max_vyska = i;
-					}
-				}*/
-					
-			}//koniec lezenia fifa
-	
-	
-	for (int i = 0; i < pracovny.pocet_vrcholov(); i++)
+	najdene.resize(n_vrcholov);
+	for (int i = 0; i < n_vrcholov; i++)
 	{
 		najdene[i] = false;
 	}
 
-	cout << "hladanie rezu" << endl;
-	for (int i = 0; i < pracovny.pocet_vrcholov(); i++)
-	{
-		if (pracovny.daj_kapacita_s(i) - pracovny.daj_tok_s(i) > 0)
-		{
-		indexy_vrcholy.push_back(i);
-		odkial_vrcholy.push_back(-1);
+	long long max_flow_t = 0;
 
-		najdene[i] = true;
+	// 1. Inicializacia preflow: presytenie vsetkych hran zo zdroja S
+	for (int i = 0; i < n_vrcholov; i++)
+	{
+		int value_s = pracovny.daj_kapacita_s(i);
+		int value_t = pracovny.daj_kapacita_t(i);
+
+		if (value_s > 0)
+		{
+			pracovny.nastav_tok_s(i, value_s);
+			if (value_t > 0)
+			{
+				int delta_t = std::min(value_s, value_t);
+				pracovny.nastav_tok_t(i, delta_t);
+				max_flow_t += delta_t;
+				nadbytok[i] = value_s - delta_t;
+			}
+			else
+			{
+				nadbytok[i] = value_s;
+			}
+
+			if (nadbytok[i] > 0)
+			{
+				vyska[i] = 1;
+				indexy_nadbytkov.enqueue(i);
+				najdene[i] = true;
+			}
 		}
-		//if (vyska[i] > pracovny.daj_tok_s(i))
-		/*	if (vyska[i] > pracovny.pocet_vrcholov())
+	}
+
+	QProgressDialog pracujuce_okno("Segmentujem (Push-Relabel)...", "Zastav segmentaciu", 0, 0, this);
+	pracujuce_okno.setWindowTitle("Segmentacia obrazu");
+	pracujuce_okno.show();
+	pracujuce_okno.setWindowModality(Qt::WindowModal);
+
+	long long krok = 0;
+	// 2. Hlavna slucka Push-Relabel (FIFO discharge)
+	while (!indexy_nadbytkov.isEmpty())
+	{
+		krok++;
+		if (krok % 2000 == 0)
+		{
+			QApplication::processEvents();
+			if (pracujuce_okno.wasCanceled())
+				break;
+		}
+
+		int index = indexy_nadbytkov.dequeue();
+		najdene[index] = false;
+
+		while (nadbytok[index] > 0)
+		{
+			bool no_push = true;
+
+			// A) Push do stoku T (h(T) = 0, pripustna hrana len ak h(index) == 1)
+			if (vyska[index] == 1 && pracovny.daj_rezerva_t(index) > 0)
+			{
+				int delta = std::min(nadbytok[index], pracovny.daj_rezerva_t(index));
+				pracovny.nastav_tok_t(index, pracovny.daj_tok_t(index) + delta);
+				nadbytok[index] -= delta;
+				max_flow_t += delta;
+				no_push = false;
+			}
+
+			// B) Push k susednym pixelom (pripustna hrana len ak h(index) == h(sused) + 1)
+			if (nadbytok[index] > 0)
+			{
+				for (int d = 0; d < 4; d++)
+				{
+					int sused = pracovny.najdi_suseda_rezerva_smer(index, d);
+					if (sused > -1 && vyska[index] == vyska[sused] + 1)
+					{
+						int rezerva = pracovny.daj_rezerva_n(index, sused);
+						int delta = std::min(nadbytok[index], rezerva);
+						pracovny.pridaj_tok_n_susedov(index, sused, delta);
+						nadbytok[index] -= delta;
+						nadbytok[sused] += delta;
+						if (!najdene[sused])
+						{
+							indexy_nadbytkov.enqueue(sused);
+							najdene[sused] = true;
+						}
+						no_push = false;
+						if (nadbytok[index] == 0)
+							break;
+					}
+				}
+			}
+
+			// C) Push spat k zdroju S po spatnej hrane (pripustna hrana len ak h(index) == h(S) + 1)
+			if (nadbytok[index] > 0 && vyska[index] == s_vyska + 1 && pracovny.daj_tok_s(index) > 0)
+			{
+				int delta = std::min(nadbytok[index], pracovny.daj_tok_s(index));
+				pracovny.nastav_tok_s(index, pracovny.daj_tok_s(index) - delta);
+				nadbytok[index] -= delta;
+				no_push = false;
+			}
+
+			// D) Relabel: h(index) = 1 + min { h(v) | c_f(index, v) > 0 }
+			if (no_push && nadbytok[index] > 0)
+			{
+				int min_height = 2 * n_vrcholov + 5;
+				if (pracovny.daj_rezerva_t(index) > 0)
+				{
+					min_height = std::min(min_height, 0);
+				}
+				for (int d = 0; d < 4; d++)
+				{
+					int sused = pracovny.najdi_suseda_rezerva_smer(index, d);
+					if (sused > -1)
+					{
+						min_height = std::min(min_height, vyska[sused]);
+					}
+				}
+				if (pracovny.daj_tok_s(index) > 0)
+				{
+					min_height = std::min(min_height, s_vyska);
+				}
+				vyska[index] = min_height + 1;
+			}
+		}
+	}
+
+	// 3. Extrakcia minimalneho rezu pomocou BFS zo zdroja S v rezidualnom grafe
+	indexy_vrcholy.clear();
+	for (int i = 0; i < n_vrcholov; i++)
+	{
+		najdene[i] = false;
+		if (pracovny.daj_rezerva_s(i) > 0)
 		{
 			indexy_vrcholy.push_back(i);
-			odkial_vrcholy.push_back(-1);
-
 			najdene[i] = true;
-		}*/
+		}
 	}
-	/*for (int i = 0; i < indexy_vrcholy.size(); i++)
-	{
-	for (int d = 0; d < 4; d++)
-	{
-	int isused = pracovny.najdi_n_suseda_srezervou(indexy_vrcholy[i], d);
-	if (isused > -1)
-	{
-	if (najdene[isused] == false)
-	{
-	indexy_vrcholy.push_back(isused);
-	najdene[isused] = true;
-	}
-	}
-	}
-	}*/
 
+	for (int i = 0; i < indexy_vrcholy.size(); i++)
+	{
+		for (int d = 0; d < 4; d++)
+		{
+			int isused = pracovny.najdi_suseda_rezerva_smer(indexy_vrcholy[i], d);
+			if (isused > -1 && !najdene[isused])
+			{
+				indexy_vrcholy.push_back(isused);
+				najdene[isused] = true;
+			}
+		}
+	}
+
+	std::cout << "[Push-Relabel] Max flow: " << max_flow_t << " | Cas: " << timer.elapsed() << " ms | Objekt pixelov: " << indexy_vrcholy.size() << std::endl;
 	prepis_data();
-
-
-
 }
 
 void PaintWidget::prepis_data()

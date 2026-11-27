@@ -94,6 +94,12 @@ int graf2::daj_kapacita_t(int index)
 	return kapacity_t[index];
 }
 
+int graf2::daj_rezerva_s(int index)
+{
+	if (index < 0) return -1;
+	return (kapacity_s[index] - tok_s[index]);
+}
+
 int graf2::daj_rezerva_t(int index)
 {
 	if (index < 0) return -1;
@@ -298,11 +304,6 @@ void graf2::nastav_tok_n_susedov(int index, int sused, int value)
 
 void graf2::pridaj_tok_n_susedov(int index, int sused, int value)
 {
-	/*if (daj_n_rezerva(index, sused) < 1)
-	{
-		cout << "PROBLEM";
-		return;
-	}*/
 	if (najdi_n_suseda(index, 0) == sused)
 	{
 		tok_n_vertikalne[index] += value;
@@ -313,19 +314,16 @@ void graf2::pridaj_tok_n_susedov(int index, int sused, int value)
 	}
 	else if (najdi_n_suseda(index, 2) == sused)
 	{
-		tok_n_vertikalne[sused] += value;
+		tok_n_vertikalne[sused] -= value;
 	}
 	else if (najdi_n_suseda(index, 3) == sused)
 	{
-		tok_n_horizontalne[sused] += value;
+		tok_n_horizontalne[sused] -= value;
 	}
 	else
 	{
-		std::cout << "FAIL V HLADANI SUSEDOV S KAPACITAMI!!!!!!!!!!!!!!!" << endl;
-
+		std::cout << "FAIL V HLADANI SUSEDOV S KAPACITAMI!!!!!!!!!!!!!!!" << std::endl;
 	}
-
-
 }
 
 int graf2::daj_tok_n(int index, int smer)
@@ -352,28 +350,28 @@ int graf2::daj_tok_n(int index, int smer)
 	return 0;
 }
 
-int graf2::daj_rezerva_n(int index, int sused){
-	
+int graf2::daj_rezerva_n(int index, int sused)
+{
 	if (najdi_n_suseda(index, 0) == sused)
 	{
-		return(kapacity_n_vertikalne[index] - tok_n_vertikalne[index]);
+		return (kapacity_n_vertikalne[index] - tok_n_vertikalne[index]);
 	}
 	else if (najdi_n_suseda(index, 1) == sused)
 	{
-		return  (kapacity_n_horizontalne[index] - tok_n_horizontalne[index]);
+		return (kapacity_n_horizontalne[index] - tok_n_horizontalne[index]);
 	}
 	else if (najdi_n_suseda(index, 2) == sused)
 	{
-		return ( kapacity_n_vertikalne[sused] -	tok_n_vertikalne[sused]);
+		return (kapacity_n_vertikalne[sused] + tok_n_vertikalne[sused]);
 	}
 	else if (najdi_n_suseda(index, 3) == sused)
 	{
-		return ( kapacity_n_horizontalne[sused] - tok_n_horizontalne[sused]);
+		return (kapacity_n_horizontalne[sused] + tok_n_horizontalne[sused]);
 	}
 	else
 	{
-		std::cout << "FAIL V HLADANI REZERIEV!!!!!!!!!!!!!!!" << endl;
-
+		std::cout << "FAIL V HLADANI REZERIEV!!!!!!!!!!!!!!!" << std::endl;
+		return -1;
 	}
 }
 
@@ -763,59 +761,31 @@ int graf2::najdi_suseda_rezerva_smer(int index, int smer)
 {
 	if (smer == -1)
 	{
-		if (kapacity_s[index] - tok_s[index] > 0)
-			return index_s;
-		else
-			return -1;
+		return (kapacity_s[index] - tok_s[index] > 0) ? index_s : -1;
 	}
 	if (smer == -2)
 	{
-		if (kapacity_t[index] - tok_t[index] > 0)
-			return index_t;
-		else
-			return -1;
+		return (kapacity_t[index] - tok_t[index] > 0) ? index_t : -1;
 	}
 	if (index < 0) return -1;
 	int sused = najdi_suseda_smer(index, smer);
-	if (sused > -1 )
+	if (sused > -1)
 	{
 		switch (smer)
 		{
 		case 0:
-		{
-			if ((kapacity_n_vertikalne[index] - tok_n_vertikalne[index]) > 0)
-				return sused;
-			else
-				return -1;
-		}
+			return ((kapacity_n_vertikalne[index] - tok_n_vertikalne[index]) > 0) ? sused : -1;
 		case 1:
-		{
-			if ((kapacity_n_horizontalne[index] - tok_n_horizontalne[index]) > 0)
-				return sused;
-			else
-				return -1;
-		}
+			return ((kapacity_n_horizontalne[index] - tok_n_horizontalne[index]) > 0) ? sused : -1;
 		case 2:
-		{
-			if ((kapacity_n_vertikalne[sused] - tok_n_vertikalne[sused]) > 0)
-				return sused;
-			else
-				return -1;
-		}
+			return ((kapacity_n_vertikalne[sused] + tok_n_vertikalne[sused]) > 0) ? sused : -1;
 		case 3:
-		{
-			if ((kapacity_n_horizontalne[sused] - tok_n_horizontalne[sused]) > 0)
-				return sused;
-			else
-				return -1;
-		}
-
+			return ((kapacity_n_horizontalne[sused] + tok_n_horizontalne[sused]) > 0) ? sused : -1;
 		default:
 			break;
 		}
 	}
 	return -1;
-
 }
 
 
